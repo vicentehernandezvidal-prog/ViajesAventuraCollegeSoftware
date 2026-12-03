@@ -14,20 +14,17 @@ SET NAMES utf8mb4;
 START TRANSACTION;
 
 DELETE FROM registro_auditoria;
-DELETE FROM reserva_destino;
-DELETE FROM reserva_paquete;
+DELETE FROM solicitud_destino;
+DELETE FROM solicitud_paquete;
 DELETE FROM paquete_destino;
-DELETE FROM reserva;
+DELETE FROM solicitud_viaje;
 DELETE FROM paquete_turistico;
 DELETE FROM destino;
 DELETE FROM cliente;
 DELETE FROM administrador;
 
 ALTER TABLE registro_auditoria AUTO_INCREMENT = 1;
-ALTER TABLE reserva_destino AUTO_INCREMENT = 1;
-ALTER TABLE reserva_paquete AUTO_INCREMENT = 1;
-ALTER TABLE paquete_destino AUTO_INCREMENT = 1;
-ALTER TABLE reserva AUTO_INCREMENT = 1;
+ALTER TABLE solicitud_viaje AUTO_INCREMENT = 1;
 ALTER TABLE paquete_turistico AUTO_INCREMENT = 1;
 ALTER TABLE destino AUTO_INCREMENT = 1;
 ALTER TABLE cliente AUTO_INCREMENT = 1;
@@ -56,18 +53,18 @@ INSERT INTO paquete_turistico (paquete_id, nombre, descripcion, fecha_inicio, fe
 
 INSERT INTO paquete_destino (paquete_id, destino_id) VALUES (1,1), (2,2), (3,3);
 
-INSERT INTO reserva (reserva_id, cliente_id, fecha_reserva, estado, total) VALUES
+INSERT INTO solicitud_viaje (solicitud_id, cliente_id, fecha_solicitud, estado, total) VALUES
 (1, 1, '2026-12-01 10:30:00', 'confirmada', 220000),
 (2, 2, '2026-12-02 12:15:00', 'pendiente', 105000),
 (3, 3, '2026-12-02 16:45:00', 'confirmada', 390000);
 
-INSERT INTO reserva_paquete (reserva_id, paquete_id) VALUES (1,1), (3,2);
-INSERT INTO reserva_destino (reserva_id, destino_id, precio_destino) VALUES (2,3,35000), (2,5,70000);
+INSERT INTO solicitud_paquete (solicitud_id, paquete_id) VALUES (1,1), (3,2);
+INSERT INTO solicitud_destino (solicitud_id, destino_id, precio_destino) VALUES (2,3,35000), (2,5,70000);
 
 INSERT INTO registro_auditoria (auditoria_id, administrador_id, fecha_hora, accion, detalle, resultado) VALUES
 (1, 1, '2026-12-01 09:00:00', 'CREAR_DESTINO', 'Se registro San Pedro de Atacama.', 'exitoso'),
 (2, 1, '2026-12-01 09:15:00', 'CREAR_PAQUETE', 'Se creo Aventura en el Desierto.', 'exitoso'),
-(3, 2, '2026-12-02 11:00:00', 'ACTUALIZAR_RESERVA', 'Se reviso la reserva numero 2.', 'exitoso');
+(3, 2, '2026-12-02 11:00:00', 'ACTUALIZAR_SOLICITUD', 'Se reviso la solicitud numero 2.', 'exitoso');
 
 COMMIT;
 
@@ -76,5 +73,5 @@ SELECT cliente_id, rut, primer_nombre, primer_apellido, correo FROM cliente;
 SELECT p.nombre AS paquete, d.nombre AS destino, p.fecha_inicio, p.fecha_fin, p.precio, p.disponible
 FROM paquete_turistico p LEFT JOIN paquete_destino pd ON pd.paquete_id=p.paquete_id
 LEFT JOIN destino d ON d.destino_id=pd.destino_id ORDER BY p.paquete_id;
-SELECT r.reserva_id, CONCAT(c.primer_nombre, ' ', c.primer_apellido) AS cliente, r.fecha_reserva, r.estado, r.total
-FROM reserva r JOIN cliente c ON c.cliente_id=r.cliente_id ORDER BY r.reserva_id;
+SELECT s.solicitud_id, CONCAT(c.primer_nombre, ' ', c.primer_apellido) AS cliente, s.fecha_solicitud, s.estado, s.total
+FROM solicitud_viaje s JOIN cliente c ON c.cliente_id=s.cliente_id ORDER BY s.solicitud_id;

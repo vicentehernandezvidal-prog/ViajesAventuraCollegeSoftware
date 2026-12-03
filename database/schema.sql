@@ -60,13 +60,13 @@ CREATE TABLE paquete_turistico (
         CHECK (fecha_fin >= fecha_inicio)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE reserva (
-    reserva_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+CREATE TABLE solicitud_viaje (
+    solicitud_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     cliente_id INT UNSIGNED NOT NULL,
     fecha_reserva DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(30) NOT NULL,
     total DECIMAL(12,0) NOT NULL,
-    PRIMARY KEY (reserva_id),
+    PRIMARY KEY (solicitud_id),
     KEY idx_reserva_cliente (cliente_id),
     CONSTRAINT chk_reserva_total
         CHECK (total >= 0),
@@ -131,22 +131,6 @@ CREATE TABLE paquete_destino (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE registro_auditoria (
-    auditoria_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    administrador_id INT UNSIGNED NOT NULL,
-    fecha_hora DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    accion VARCHAR(100) NOT NULL,
-    detalle TEXT,
-    resultado VARCHAR(30) NOT NULL,
-    PRIMARY KEY (auditoria_id),
-    KEY idx_auditoria_administrador (administrador_id),
-    KEY idx_auditoria_fecha (fecha_hora),
-    CONSTRAINT fk_auditoria_administrador
-        FOREIGN KEY (administrador_id)
-        REFERENCES administrador (administrador_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- IMPORTANTE PARA LA LOGICA DE LA APLICACION:
 -- Una reserva debe corresponder a un paquete O a uno o mas destinos.
