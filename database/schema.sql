@@ -7,7 +7,7 @@
 -- 2. Las fechas usan DATE o DATETIME, no VARCHAR.
 -- 3. Los importes usan DECIMAL para evitar errores de precision de DOUBLE.
 --    Se usa DECIMAL(12,0) porque los montos del proyecto se expresan en CLP.
--- 4. reserva_destino tiene clave primaria compuesta para impedir duplicados.
+-- 4. solicitud_destino tiene clave primaria compuesta para impedir duplicados.
 -- 5. Se incorpora registro_auditoria, presente en el modelo ER revisado.
 --
 -- Ejecuta este script dentro de la base de datos que corresponda.
@@ -63,51 +63,51 @@ CREATE TABLE paquete_turistico (
 CREATE TABLE solicitud_viaje (
     solicitud_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     cliente_id INT UNSIGNED NOT NULL,
-    fecha_reserva DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_solicitud DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(30) NOT NULL,
     total DECIMAL(12,0) NOT NULL,
     PRIMARY KEY (solicitud_id),
-    KEY idx_reserva_cliente (cliente_id),
-    CONSTRAINT chk_reserva_total
+    KEY idx_solicitud_cliente (cliente_id),
+    CONSTRAINT chk_solicitud_total
         CHECK (total >= 0),
-    CONSTRAINT fk_reserva_cliente
+    CONSTRAINT fk_solicitud_cliente
         FOREIGN KEY (cliente_id)
         REFERENCES cliente (cliente_id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE reserva_destino (
-    reserva_id INT UNSIGNED NOT NULL,
+CREATE TABLE solicitud_destino (
+    solicitud_id INT UNSIGNED NOT NULL,
     destino_id INT UNSIGNED NOT NULL,
     precio_destino DECIMAL(12,0) NOT NULL,
-    PRIMARY KEY (reserva_id, destino_id),
-    KEY idx_reserva_destino_destino (destino_id),
-    CONSTRAINT chk_reserva_destino_precio
+    PRIMARY KEY (solicitud_id, destino_id),
+    KEY idx_solicitud_destino_destino (destino_id),
+    CONSTRAINT chk_solicitud_destino_precio
         CHECK (precio_destino >= 0),
-    CONSTRAINT fk_reserva_destino_reserva
-        FOREIGN KEY (reserva_id)
-        REFERENCES reserva (reserva_id)
+    CONSTRAINT fk_solicitud_destino_solicitud
+        FOREIGN KEY (solicitud_id)
+        REFERENCES solicitud_viaje (solicitud_id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
-    CONSTRAINT fk_reserva_destino_destino
+    CONSTRAINT fk_solicitud_destino_destino
         FOREIGN KEY (destino_id)
         REFERENCES destino (destino_id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE reserva_paquete (
-    reserva_id INT UNSIGNED NOT NULL,
+CREATE TABLE solicitud_paquete (
+    solicitud_id INT UNSIGNED NOT NULL,
     paquete_id INT UNSIGNED NOT NULL,
-    PRIMARY KEY (reserva_id),
-    KEY idx_reserva_paquete_paquete (paquete_id),
-    CONSTRAINT fk_reserva_paquete_reserva
-        FOREIGN KEY (reserva_id)
-        REFERENCES reserva (reserva_id)
+    PRIMARY KEY (solicitud_id),
+    KEY idx_solicitud_paquete_paquete (paquete_id),
+    CONSTRAINT fk_solicitud_paquete_solicitud
+        FOREIGN KEY (solicitud_id)
+        REFERENCES solicitud_viaje (solicitud_id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
-    CONSTRAINT fk_reserva_paquete_paquete
+    CONSTRAINT fk_solicitud_paquete_paquete
         FOREIGN KEY (paquete_id)
         REFERENCES paquete_turistico (paquete_id)
         ON UPDATE CASCADE
@@ -133,10 +133,10 @@ CREATE TABLE paquete_destino (
 
 
 -- IMPORTANTE PARA LA LOGICA DE LA APLICACION:
--- Una reserva debe corresponder a un paquete O a uno o mas destinos.
+-- Una solicitud de viaje debe corresponder a un paquete O a uno o mas destinos.
 -- MySQL no garantiza esa exclusividad entre estas dos tablas mediante
 -- estas claves foraneas. Validarlo en la aplicacion, idealmente dentro
--- de una transaccion, antes de guardar la reserva.
+-- de una transaccion, antes de guardar la solicitud.
 --
 -- SEGURIDAD:
 -- password_hash debe almacenar hashes seguros (por ejemplo Argon2id o
