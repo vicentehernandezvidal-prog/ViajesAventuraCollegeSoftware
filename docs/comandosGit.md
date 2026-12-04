@@ -1,5 +1,9 @@
 ## Estamos aprendiendo a usar git, esto es una gia rapida para cuando sea necesario
 
+
+git config --global user.name "username"
+git config --global user.email "youremail@gmail.com"
+
 git branch -> para revisar en que rama se esta
 
 git switch -> para cambiar de rama
