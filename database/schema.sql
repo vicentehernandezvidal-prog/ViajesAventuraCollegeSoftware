@@ -12,7 +12,8 @@
 --
 -- Ejecuta este script dentro de la base de datos que corresponda.
 
-SET NAMES utf8mb4;
+CREATE DATABASE IF NOT EXISTS viajes_aventura CHARACTER SET utf8mb4;
+USE viajes_aventura;
 
 CREATE TABLE administrador (
     administrador_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
