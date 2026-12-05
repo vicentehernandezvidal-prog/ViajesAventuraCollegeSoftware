@@ -1,3 +1,4 @@
+import bcrypt
 from entidades.clase_abstracta import ClaseAbstracta
 from entidades.persona import Persona
 
@@ -6,10 +7,16 @@ class Usuario(Persona, ClaseAbstracta):
 
   def __init__(
       self,
-      id_usuario, rut, primer_nombre, primer_apellido, nombre, correo, password_hash,
+      id,
+      rut,
+      primer_nombre,
+      primer_apellido,
+      nombre,
+      correo,
+      password_hash,
   ):
     super().__init__(rut, primer_nombre, primer_apellido)
-    self.__id = id_usuario
+    self.__id = id
     self.__nombre = nombre
     self.__correo = correo
     self.__password_hash = password_hash
@@ -27,4 +34,8 @@ class Usuario(Persona, ClaseAbstracta):
     return self.__password_hash
 
   def verificar_password(self, password):
-    return self.__password_hash == password
+    if not password or not self.__password_hash:
+      return False
+    password_bytes = password.encode("utf-8")
+    hash_bytes = self.__password_hash.encode("utf-8")
+    return bcrypt.checkpw(password_bytes, hash_bytes)

@@ -8,7 +8,8 @@ class PaqueteTuristico:
       fecha_inicio,
       fecha_fin,
       precio,
-      disponible,
+      disponible=True,
+      destinos=None,
   ):
     self.__paquete_id = paquete_id
     self.__nombre = nombre
@@ -16,8 +17,11 @@ class PaqueteTuristico:
     self.__fecha_inicio = fecha_inicio
     self.__fecha_fin = fecha_fin
     self.__precio = precio
-    self.__disponible = disponible
-    self.__destinos = []
+    self.__disponible = bool(disponible)
+    if destinos is None:
+      self.__destinos = []
+    else:
+      self.__destinos = destinos
 
   def get_paquete_id(self):
     return self.__paquete_id
@@ -47,10 +51,10 @@ class PaqueteTuristico:
     self.__destinos.append(destino)
 
   def calcular_costo_total(self):
-    total = 0.0
+    total = 0
     for destino in self.__destinos:
-      total += float(destino.get_costo_base())
+      total += destino.get_costo_base()
     return total
 
   def tiene_cupos(self):
-    return self.__disponible > 0
+    return bool(self.__disponible)

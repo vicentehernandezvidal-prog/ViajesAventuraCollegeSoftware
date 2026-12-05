@@ -1,0 +1,5 @@
+from repositorios.destino_repository import DestinoRepository
+from repositorios.paquete_repository import PaqueteRepository
+from repositorios.solicitud_viaje_repository import SolicitudViajeRepository
+from repositorios.usuario_repository import UsuarioRepository
+# aqui van los demas repositorios que se vayan creando
