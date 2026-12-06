@@ -12,6 +12,6 @@ requests>=2.31,<3
 
 
 # Seguridad:  
-
+#hashlib>=3.0,<4          # estaba testeando este primero 
 bcrypt>=4.1,<6          # hash de contraseñas
 cryptography>=42,<50    # cifrado de datos sensibles (salario, telefono, direccion)
