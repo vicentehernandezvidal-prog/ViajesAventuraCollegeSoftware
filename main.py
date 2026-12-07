@@ -1,13 +1,15 @@
+from database.datos_iniciales import DatosIniciales
 from menus.menu_admin import MenuAdmin
 from menus.menu_cliente import MenuCliente
 from servicios.servicio_de_usuario import UsuarioService
-# Aquí importaremos tus clases o funciones de las APIs de clima y moneda
 
 
-# Esta clase controla la pantalla inicial del sistema (iniciar sesion, registrarse, APIs o salir)
+# Esta clase controla la pantalla inicial del sistema (iniciar sesion, registrarse o salir)
 class MenuPrincipal:
 
   def __init__(self):
+    # Carga automaticamente un admin, destinos y paquetes si la base de datos esta vacia
+    DatosIniciales().cargar()
     # Conectamos el menu principal con el servicio encargado de validar usuarios y registros
     self.__usuario_service = UsuarioService()
 
@@ -19,8 +21,6 @@ class MenuPrincipal:
       print("========================================")
       print(" 1. Iniciar sesión")
       print(" 2. Registrarse como cliente")
-      print(" 3. Consultar clima")
-      print(" 4. Consultar valor de moneda")
       print(" 0. Salir")
       print("========================================")
 
@@ -30,10 +30,6 @@ class MenuPrincipal:
         self.__login()
       elif opcion == "2":
         self.__registro()
-      elif opcion == "3":
-        self.__ver_clima()
-      elif opcion == "4":
-        self.__ver_moneda()
       elif opcion == "0":
         print("\n ¡Hasta pronto!")
         break
@@ -69,17 +65,6 @@ class MenuPrincipal:
     self.__usuario_service.registrar_cliente(
         rut, primer_nombre, primer_apellido, correo, password
     )
-
-  def __ver_clima(self):
-    # Pide la ciudad o destino y muestra los datos que devuelve la API del clima
-    print("\n--- CONSULTAR CLIMA ---")
-    ciudad = input(" Ingresa la ciudad o destino: ").strip()
-    # Aquí llamaremos a tu API de clima
-
-  def __ver_moneda(self):
-    # Muestra el listado o conversión de monedas desde tu API
-    print("\n--- VALOR DE MONEDA ---")
-    # Aquí llamaremos a tu API de moneda
 
 
 # Punto de entrada principal: crea el menu inicial y lo arranca al ejecutar este archivo

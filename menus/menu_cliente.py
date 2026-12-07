@@ -1,6 +1,5 @@
+from servicios.servicio_api import ApiService
 from servicios.catalogo_de_servicio import CatalogoService
-from servicios.clima_service import ClimaService
-from servicios.moneda_service import MonedaService
 from servicios.solicitud_de_servicio import SolicitudService
 
 
@@ -8,12 +7,10 @@ from servicios.solicitud_de_servicio import SolicitudService
 class MenuCliente:
 
   def __init__(self, cliente):
-    # Conecta el menu del cliente con los servicios de catalogo, reservas y las 2 APIs
     self.__cliente = cliente
     self.__catalogo_service = CatalogoService()
     self.__solicitud_service = SolicitudService()
-    self.__clima_service = ClimaService()
-    self.__moneda_service = MonedaService()
+    self.__api_service = ApiService()
 
   def mostrar(self):
     while True:
@@ -54,41 +51,39 @@ class MenuCliente:
       print(" No hay paquetes disponibles por el momento.")
       return
 
-    # 2. Consulta el valor del dolar en la API de Moneda
-    monedas = self.__moneda_service.obtener_valores()
-    valor_dolar = monedas["dolar"] if monedas else None
+    # 2. Consulta el valor del dolar en cl.dolarapi.com
+    valor_dolar = self.__api_service.obtener_tipo_cambio("usd")
 
-    # 3. Recorre cada paquete, consulta el clima de su primer destino y muestra todo junto
+    # 3. Muestra cada paquete junto con su valor en USD y el clima desde api.boostr.cl
     for p in paquetes:
       precio_clp = float(p[5])
-      destinos_texto = p[7] if p[7] else "Sin destinos"
-
-      # Toma el nombre del primer destino del paquete para consultar su clima en la API
+      destinos_texto = p[7] if p[7] else "Santiago"
       primer_destino = destinos_texto.split(",")[0].strip()
-      clima = (
-          self.__clima_service.obtener_clima(primer_destino)
-          if primer_destino != "Sin destinos"
-          else None
-      )
 
-      texto_clima = (
-          f"{clima['temperatura']}°C (Viento {clima['viento']} km/h)"
-          if clima
-          else "Clima no disponible"
-      )
-      texto_usd = (
-          f" | Ref: ${precio_clp / valor_dolar:,.2f} USD"
-          if valor_dolar
-          else ""
-      )
+      clima = self.__api_service.obtener_clima_destino(primer_destino)
+
+      if clima:
+        texto_clima = (
+            f"{clima['ciudad']}: {clima['condicion']},"
+            f" {clima['temperatura']}°C (Humedad {clima['humedad']}%)"
+        )
+      else:
+        texto_clima = "Clima no disponible"
+
+      if valor_dolar and valor_dolar > 0:
+        precio_usd = precio_clp / valor_dolar
+        texto_usd = (
+            f" | Ref: ${precio_usd:,.2f} USD (Dólar: ${valor_dolar:,.0f})"
+        )
+      else:
+        texto_usd = ""
 
       print(f"\n ID: {p[0]} | {p[1]} ({p[3]} al {p[4]})")
       print(f"   Destinos: {destinos_texto}")
       print(f"   Precio:   ${precio_clp:,.0f} CLP{texto_usd}")
-      print(f"   Clima ({primer_destino}): {texto_clima}")
+      print(f"   Clima:    {texto_clima}")
 
   def __ver_destinos(self):
-    # Lista todos los destinos individuales con su costo base
     print("\n--- DESTINOS DISPONIBLES ---")
     destinos = self.__catalogo_service.listar_destinos()
     if not destinos:
@@ -98,7 +93,6 @@ class MenuCliente:
       print(f" ID: {d[0]} | {d[1]} - ${d[3]:,.0f} ({d[2]})")
 
   def __reservar_paquete(self):
-    # Muestra los paquetes con clima/divisa, verifica disponibilidad y emite comprobante
     self.__ver_paquetes()
     print("\n--- SOLICITAR PAQUETE ---")
     try:
@@ -119,7 +113,6 @@ class MenuCliente:
       print("\n [ERROR] El ID debe ser un número entero.")
 
   def __reservar_destinos(self):
-    # Permite al cliente armar su propio viaje escribiendo varios IDs de destinos separados por coma
     self.__ver_destinos()
     print("\n--- ARMAR VIAJE POR DESTINOS ---")
     ids_texto = input(" IDs de destinos separados por coma (ej: 1,3): ").strip()
@@ -131,7 +124,6 @@ class MenuCliente:
     )
 
   def __ver_mis_solicitudes(self):
-    # Consulta y muestra unicamente las reservas que pertenecen al cliente que inicio sesion
     print("\n--- MIS SOLICITUDES DE VIAJE ---")
     solicitudes = self.__solicitud_service.listar_solicitudes_cliente(
         self.__cliente.get_cliente_id()
